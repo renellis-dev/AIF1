@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIF1 · 1 站赛道 HD</title><link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  color-scheme:light dark;
+  --accent:var(--mw-accent-bg,light-dark(#bd4b22,#ec8a5e));--on-accent:var(--mw-on-accent,light-dark(#fff,#24170e));
+  --brand:var(--mw-brand,#e8754a);--muted:#d5d0c5;--ink:#22211d;--glass:#22211df0;
+  --bg:var(--mw-bg,light-dark(#faf8f3,#171613));--paper:var(--mw-surface,light-dark(#fffefa,#1f1e1a));
+  --text:var(--mw-text,light-dark(#242621,#ece9e1));--sub:var(--mw-muted,light-dark(#606259,#b3aea4));
+  --line:var(--mw-line,light-dark(#e3e2d8,#393731));--soft:var(--mw-sunken,light-dark(#f1f0e8,#302e29));
+  --radius:var(--mw-r-3,14px);
+  --pad:clamp(20px,3vw,72px);--top:68px;--bottom:76px;--gap:clamp(16px,3.8vh,44px);
+  --dial:clamp(180px,min(20vw,30vh),366px);
+  --panel:clamp(235px,20.2vw,346px);
+  margin:0;overflow:hidden;background:var(--ink);color:white;
+  font:600 14px/1.35 var(--mw-font,system-ui,"Microsoft YaHei",sans-serif);
+  font-variant-numeric:tabular-nums;user-select:none
+}
+#scene,#labels,#scene:before,body.chase:not(.split) #scene:after{position:fixed;inset:0;pointer-events:none}
+#scene{background:radial-gradient(ellipse at 57% 53%,#405070,#161e32 75%)}
+body[data-mode=map] #scene{
+  background:radial-gradient(ellipse at 56% 43%,var(--paper),var(--bg) 62%,var(--soft))
+}
+body[data-mode=map] #scene:before{
+  content:"";background-image:linear-gradient(color-mix(in srgb,var(--text) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 6%,transparent) 1px,transparent 1px);
+  background-position:center;background-size:48px 48px;mask-image:radial-gradient(ellipse 59% 76% at center,#000 41%,#0001)
+}
+#scene canvas{display:block;position:relative;pointer-events:auto;cursor:grab}
+#scene canvas:active{cursor:grabbing}
+body[data-mode=map] #scene canvas{filter:drop-shadow(0 1px 0 #fff6) drop-shadow(0 5px 4px #3f2f1126)}
+body[data-mode=chase] #scene canvas{cursor:default}
+body.chase:not(.split) #scene:after{
+  content:"";top:var(--top);bottom:var(--bottom);
+  background:radial-gradient(ellipse 38% 54% at 0 100%,#051027c9,transparent),
+    radial-gradient(ellipse 37% 60% at 100% 100%,#060d23db,transparent)
+}
+#labels span{position:absolute;transform:translate(-50%,-50%);color:white;background:var(--c);
+  padding:4px 10px;border-radius:4px;box-shadow:0 2px 5px #0b1b4225;font:bold italic 13px/1.2 Arial,"Microsoft YaHei",sans-serif}
+#labels span:first-child:before,#round:before{
+  content:"";display:inline-block;width:16px;height:12px;margin-right:7px;vertical-align:-1px;
+  transform:skewX(-12deg);background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/8px 8px
+}
+#labels span:last-child{color:var(--ink)}
+#labels span:after{content:"";position:absolute;top:100%;left:50%;height:11px;border-right:1px solid var(--c)}
+header,nav,.actions,footer,.modes,#shots,.metric,.brand{display:flex;align-items:center}
+header,footer{position:fixed;left:0;right:0;padding:0 var(--pad);z-index:3}
+header{top:0;height:var(--top);gap:clamp(16px,2.7vw,56px);color:#f3efe6;background:var(--ink);
+  border-bottom:1px solid #3a3832;box-shadow:0 3px 14px #30261114}
+header:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--brand),#f5a524 70%,transparent)}
+.brand{font:italic 1000 29px/1 Arial;letter-spacing:-1.8px;transform:skewX(-5deg)}
+.brand i{height:28px;width:28px;border-radius:8px;margin-right:9px;background:var(--brand);
+  display:grid;place-items:center;color:#fff}
+.brand i:before{content:"";width:62%;height:48%;transform:skewX(-12deg);background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/9px 9px}
+button,a,label,select{font:inherit;appearance:none;color:inherit;cursor:pointer;white-space:nowrap;background:none;border:none;border-radius:9px;padding:9px 12px;text-decoration:none;transition:background-color .14s,color .14s}
+:is(button,a,label,select):hover{background-color:#ffffff1a;color:white}
+:focus-visible{outline:3px solid var(--brand);outline-offset:-2px}
+nav{height:100%;gap:clamp(1px,.45vw,14px);min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d2d9e6 transparent}
+nav button{position:relative;height:100%;color:var(--muted);font-size:14px;border-radius:0}
+header :is(button,label,a):hover{background:#ffffff12;color:white}
+nav button[aria-pressed=true]{color:white;font-weight:800;background:linear-gradient(transparent,#ffffff0e)}
+nav button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 4px 0;height:3px;background:var(--brand);transform:skewX(-22deg)}
+.actions{gap:3px;margin-left:auto;font-size:13px;color:#d9d3c8}
+.actions :is(button,label),.modes button,#trackLock{display:flex;align-items:center;gap:6px}
+.actions svg,.modes svg,#trackLock svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.actions [aria-pressed=true]{color:#ffc39c;background:#e8754a26}
+.actions a{font-size:12px;padding-inline:8px}
+#film{background:var(--ink);color:#fff;margin-inline:6px}
+#film:hover,#film[aria-expanded=true]{background:var(--accent);color:var(--on-accent)}
+footer{bottom:0;gap:12px;height:var(--bottom);background:var(--paper);color:var(--text)}
+#seek{appearance:none;position:absolute;left:0;right:0;width:100%;height:20px;top:-10px;margin:0;cursor:pointer;background:transparent}
+#seek::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--accent) var(--progress),light-dark(#c6c2b8,#5f5b50) var(--progress))}
+#seek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--accent);border:2px solid white;border-radius:50%;margin-top:-4.5px;box-shadow:0 1px 5px #0c163955}
+#seek::-moz-range-track{background:light-dark(#c6c2b8,#5f5b50);height:5px}
+#seek::-moz-range-progress{background:var(--accent);height:5px}
+#play,#restart{background:var(--accent);color:var(--on-accent);font-weight:750;min-width:92px}
+#play:hover,#restart:hover{filter:brightness(1.1)}
+time{font:bold 16px/1.2 Consolas,monospace;white-space:nowrap}
+#duration{color:var(--sub);margin-right:10px;white-space:nowrap}
+select{max-width:132px;background:#ffffff0e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23bfcad4' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px;border:1px solid #ffffff26}
+option{color:white;background:#16212e}
+#driver{margin-left:auto}
+#clips{width:106px}
+footer select{background-color:var(--paper);border-color:var(--line)}
+footer select:hover,.modes button:not([aria-pressed=true]):hover{background-color:var(--soft);color:var(--text)}
+footer option{background:var(--paper);color:var(--text)}
+.modes{border-left:1px solid var(--line);padding-left:12px;gap:2px}
+.modes button,#shots button{color:var(--muted);justify-content:center}
+.modes button{color:var(--sub)}
+.modes button[aria-pressed=true]{color:var(--accent);background:var(--mw-accent-soft,light-dark(#f6e9dd,#45291c));font-weight:700}
+#shots [aria-pressed=true]{color:var(--ink);background:white;font-weight:700}
+#shots,#hint,#status,#trackLock{position:fixed;background:var(--glass);padding:5px;border-radius:7px}
+#shots,#hint,#trackLock{bottom:calc(var(--bottom) + var(--gap))}
+#shots,#trackLock{left:var(--pad)}
+#trackLock{padding:10px 14px;box-shadow:0 2px 12px #09132d33}
+#trackLock[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#trackLock kbd{padding:2px 6px;background:#ffffff25;border:1px solid #ffffff60;border-radius:4px;margin-left:5px;font:bold 12px Arial}
+#hint{right:var(--pad);padding:10px 14px;font-size:13px;pointer-events:none}
+body:not([data-mode=free]) #trackLock,body:not([data-mode=model]) #shots,body:is([data-mode=map],[data-mode=chase]) #hint{display:none}
+body[data-mode=orbit] #hint{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+#status{top:48%;left:50%;transform:translate(-50%,-50%);padding:16px 24px;border-left:4px solid var(--accent);z-index:4}
+article{position:fixed;top:calc(var(--top) + var(--gap));left:var(--pad);width:var(--panel);color:var(--text);pointer-events:none}
+small{font-size:13px;letter-spacing:.14em}
+#round{color:var(--accent);font:bold 13px/1.3 Consolas,monospace;letter-spacing:.12em}
+h1{font-size:clamp(40px,min(4.7vw,8vh),92px);font-weight:1000;letter-spacing:-.06em;margin:14px 0 4px;line-height:1.12;transform:skewX(-8deg);transform-origin:left bottom}
+p{font-size:clamp(14px,1.05vw,21px);font-weight:500;color:var(--sub);margin:6px 0 22px}
+section{display:flex;margin:0 0 19px}
+section>div+div{margin-left:22px;padding-left:22px;border-left:1px solid var(--line)}
+section b{font:italic 800 clamp(22px,2.25vw,36px) Arial;letter-spacing:-1px}
+section em{color:var(--sub);margin-left:5px;font-style:normal}
+#sectors{display:flex;gap:5px}
+.row{border-top:5px solid var(--c);padding-top:8px;color:var(--sub);font:600 12px/1.45 Arial;white-space:nowrap}
+.row b{display:block;color:var(--text);font:italic 800 15px Arial}
+#profile{position:fixed;bottom:calc(var(--bottom) + var(--gap));right:var(--pad);width:clamp(171px,15.5vw,280px);pointer-events:none}
+#profile div{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:12px}
+#profile strong{font-size:15px;color:var(--text)}
+#profile svg{display:block;width:100%;margin:12px 0 6px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(#7b8fba30 0 1px,transparent 1px 50%)}
+#profile .distanceMarks{font:600 11px Consolas,monospace}
+body:not(.gp) #profile,body:not([data-mode=map]) #profile{display:none}
+body:not([data-mode=map]) article,body:not(.chase) #hud,body:not(.chase,[data-mode=free]) #route,body:not(.telemetry) #data,body:not(.chase) :is(#guide,#details),
+body:is([data-mode=free],[data-mode=model]) #strategy,body[data-mode=model] #standing{display:none}
+#standing,#strategy,#route,#hud,.dash,#data{position:fixed;text-shadow:0 1px 5px #071421c9}
+#standing,#strategy{top:calc(var(--top) + var(--gap));text-shadow:none}
+#standing,#route{left:var(--pad)}
+body[data-mode=map] #standing{top:auto;bottom:calc(var(--bottom) + var(--gap))}
+body[data-mode=map] #board{max-height:clamp(75px,100vh - 610px,29vh)}
+#strategy,#hud,#data{right:var(--pad)}
+#strategy{text-align:right}
+#strategy,#route,#hud{pointer-events:none}
+#standing,#strategy{border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 18px #31221315,0 0 0 1px #6a5a3f20}
+#standing{width:var(--panel)}
+#strategy{min-width:clamp(170px,14vw,265px);background:var(--glass)}
+.metric{gap:7px;font-style:italic;line-height:1;padding:10px 14px;color:white;background:var(--ink);border-bottom:1px solid #ffffff21}
+.metric small{font-size:12px;font-weight:800;color:#f3efe6;letter-spacing:.08em}
+.metric b{font:italic 900 clamp(26px,3.7vh,48px)/1 Arial;letter-spacing:-.05em}
+.metric span{font:italic 700 16px Arial;color:#cec8bb;white-space:nowrap}
+#driverName{font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-left:auto;padding-left:7px}
+#board{max-height:33vh;overflow:auto;scrollbar-width:thin;font-size:13px}
+#board>div{position:relative;display:grid;grid-template-columns:22px minmax(32px,1fr) auto auto auto;align-items:center;gap:7px;background:#262520ed;border-bottom:1px solid #ffffff17;padding:9px 12px;cursor:pointer}
+#board>div:last-child{border-bottom:none}
+#board>div:before{content:"";position:absolute;left:0;width:4px;height:75%;border-radius:0 2px 2px 0;background:var(--car-color)}
+#board b{text-align:center;font:italic 700 16px Arial}
+#board span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board i:not(:empty){font:800 11px Arial;width:18px;height:18px;line-height:15px;border:2px solid currentColor;border-radius:50%;text-align:center;background:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+#board small,#board em{color:inherit;font-size:12px;letter-spacing:0;font-style:normal;white-space:nowrap}
+#board small{opacity:.82}
+body[data-mode=map] #board>div{background:var(--paper);color:var(--text);border-color:var(--line)}
+#board>div.selected,body[data-mode=map] #board>div.selected{background:var(--accent);color:var(--on-accent)}
+#board>div:hover,body[data-mode=map] #board>div:hover{background:#514a40;color:#fff}
+#strategy .metric{justify-content:flex-end}
+#startSlot{display:flex;align-items:center;gap:6px;margin-right:auto;padding-right:12px;border-right:1px solid #ffffff38;font:inherit}
+#startGrid{font:italic 800 19px/1 Arial;color:#ffbb90}
+body.gp #sprintState,body:not(.gp) #strategy>:not(.metric,#sprintState){display:none}
+#sprintState{padding:7px 14px;font-weight:600;font-size:13px;color:#80edc1}
+#sprintState[data-tone=warn]{color:#ffcf63}
+#sprintState[data-tone=out]{color:#ff867c}
+body[data-mode=map] #sprintState{color:var(--text)}
+@media(max-width:950px),(max-height:600px){
+  #strategy .metric{gap:4px;padding:7px 8px}
+  #strategy .metric small,#startSlot{font-size:10px}
+  #startSlot{gap:3px;padding-right:6px}
+  #startGrid,#strategy .metric span#laps{font-size:14px}
+  #strategy .metric b{font-size:20px}
+}
+#laptime{font:italic 800 30px/1.1 Arial;padding:10px 15px 6px}
+#compound,#pitinfo{font-size:13px;padding:5px 15px}
+#pitinfo{white-space:pre-line;line-height:1.75;font-weight:500;color:#d5def1;padding-bottom:12px}
+body[data-mode=map] #strategy{background:var(--paper);color:var(--text)}
+body[data-mode=map] #pitinfo{color:var(--sub)}
+body[data-mode=map] #compound{display:inline-block;border-radius:5px;padding:4px 8px;margin:3px 15px 4px 0;background:var(--ink)}
+#route,#hud{bottom:calc(var(--bottom) + var(--gap))}
+#route{width:var(--dial);container-type:inline-size}
+body[data-mode=free] #route{width:min(19vw,24vh,221px);bottom:calc(var(--bottom) + var(--gap) + 52px)}
+body[data-mode=free] #checkpoint,body:not([data-mode=free]) #focusTag{display:none}
+#focusTag{position:fixed;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;
+  padding:4px 8px;border-left:4px solid var(--car-color);border-radius:4px;background:var(--glass);font:bold 12px Arial;color:white;box-shadow:0 2px 5px #0003}
+#focusTag:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--car-color)}
+@media(max-height:570px),(max-width:460px){body[data-mode=free] #route{display:none}}
+#map{width:100%;filter:drop-shadow(0 1px 3px #08151f) drop-shadow(0 0 8px #08151fa6)}
+#checkpoint:not(:empty){background:var(--glass);border-radius:var(--radius);margin-top:3px;padding:5px 4cqw;white-space:nowrap;font-style:italic;font-size:clamp(11px,5cqw,14px)}
+#checkpoint.missed{color:#ff927b}
+#data{top:calc(var(--top) + var(--gap));width:265px;background:var(--glass);padding:16px;text-align:left;font-size:13px;line-height:1.8;border-top:3px solid var(--accent);max-height:calc(100vh - var(--top) - var(--bottom) - var(--dial) - 3 * var(--gap));overflow:auto;scrollbar-width:thin}
+body.telemetry.chase #strategy{display:none}
+#force{float:right}
+#force,#intervention{color:#ffda86}
+#distance,#offset{font-size:12px;color:var(--muted)}
+#loads{margin:6px 0;font-variant-numeric:tabular-nums}
+#balance{float:right}
+.balance-bar{height:4px;background:linear-gradient(to right,var(--accent) var(--front),#62728a var(--front));margin:3px 0}
+.load-grid{display:grid;grid-template-columns:1fr 1fr auto;color:var(--muted)}
+.load-grid b{color:white}
+.load-grid small{grid-area:1/3/3/4;align-self:center}
+.pedal{display:grid;align-items:center;grid-template-columns:34px 1fr 42px;gap:6px;color:var(--tone)}
+.pedal i{height:5px;background:linear-gradient(to right,var(--tone) var(--level),#414957 var(--level))}
+.pedal span{text-align:right}
+#throttle{--tone:#69efab}#brake{--tone:#ff826a}
+#wheels:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+#wheels small{grid-column:1/-1;font-size:12px;color:var(--muted)}
+#wheels button{display:grid;grid-template-columns:auto 1fr auto;gap:3px;color:var(--muted);padding:4px 5px;border-radius:5px;background:#ffffff0d}
+#wheels button:is(:hover,[aria-pressed=true]){background:#ffffff24;color:white}
+#wheels button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+#wheels button:disabled{opacity:.56;cursor:default}
+#wheels strong{color:white;text-align:center}
+#wheels i{grid-column:1/-1;height:3px;background:linear-gradient(90deg,var(--color) var(--life),#36414e var(--life))}
+body.inspecting #data>:not(#wheels,#distance,#stints){display:none}
+body.inspecting #data{max-height:calc(100vh - var(--top) - var(--bottom) - 2 * var(--gap))}
+@media(max-width:940px),(max-height:520px){
+  body.inspecting :is(#standing,#distance,#stints){display:none}
+  body.inspecting #wheels{margin-bottom:0}
+  body.inspecting #data{padding:7px}
+}
+@media(max-width:720px) and (orientation:portrait){
+  body.inspecting #data{left:var(--pad);width:auto}
+  body.inspecting #wheels{grid-template-columns:repeat(4,1fr);gap:4px}
+  body.inspecting #wheels button{grid-template-columns:auto 1fr;line-height:1.25}
+  body.inspecting #wheels button span{display:none}
+}
+#stints{display:flex;gap:2px;margin-top:12px}
+#stints span{background:var(--compound);color:var(--ink);font-weight:bold;text-align:center;overflow:hidden;text-shadow:none}
+body:not(.gp) #stints,body:not(.chase) #data{display:none}
+#flags{position:fixed;top:calc(var(--top) + 12px);left:50%;transform:translateX(-50%);max-width:50vw;text-align:center;pointer-events:none;z-index:2;font-weight:700}
+#flags div{width:max-content;max-width:100%;margin:auto;padding:6px 14px;background:var(--accent);color:var(--on-accent)}
+#flags .yellow{background:#ffda47;color:var(--ink)}
+#flags .penalty{margin-top:5px;background:var(--glass);color:#fff;border-left:5px solid white}
+#flags .black{border-left-color:#ff614f}
+body.live :is(#seek,#duration,#rate,.actions label,.actions a,#film),body.split :is(.modes,#driver,#hud,#standing,#strategy,#route,#data,#guide,#details),body:not(.live) :is(#keys,#restart),body:not(.split) .dash{display:none}
+#keys{font-size:13px;overflow:auto;max-height:100%}
+.dash{bottom:calc(var(--bottom) + 14px);background:var(--glass);border-left:4px solid var(--accent);padding:10px 12px;white-space:pre-line;max-width:45vw}
+#dash0{left:3%}#dash1{left:53%}
+body.split #scene:after{content:"";position:fixed;top:0;bottom:0;left:50%;width:2px;background:var(--ink)}
+[data-brake="1"]:before{content:"建议刹车";font-weight:bold;color:#ff826a;display:block}
+@media(max-width:1180px){
+  body{--pad:20px;font-size:13px}
+  header,footer{gap:8px}
+  button,a,label,select{padding:8px 9px}
+  select{padding-right:24px}
+  nav{gap:0}
+  .actions{font-size:12px}
+  .actions label span,#exportReplay span{display:none}
+  .actions a{padding-inline:6px}
+  #duration{margin:0}
+  #clips{width:90px}
+}
+@media(max-width:950px){
+  body{--top:90px;--bottom:100px;--pad:14px;--gap:12px;--dial:clamp(140px,26vw,195px)}
+  header,footer{flex-wrap:wrap;align-content:center;gap:3px}
+  nav,.modes{order:5;width:100%;height:40px;justify-content:space-around;padding:0;border:none}
+  .brand{font-size:21px}
+  .brand i{height:21px;width:21px;margin-right:5px;border-radius:6px}
+  .actions :is(a,button,label){padding:7px}
+  #duration,#hint{display:none}
+  article{top:calc(var(--top) + var(--gap));max-width:94vw}
+  h1{display:inline-block;font-size:28px;margin:4px 8px 0 0}
+  article small{display:block;font-size:11px}
+  p{display:inline;font-size:12px}
+  section{gap:15px;margin:4px 0}
+  section b{font-size:21px}
+  body:not(.chase) #standing{display:none}
+  body[data-mode=map] #strategy{top:auto;bottom:calc(var(--bottom) + var(--gap))}
+  #board{font-size:12px}
+  #board>div{grid-template-columns:18px 1fr auto auto;gap:6px;padding:4px 6px}
+  #board small{display:none}
+  #keys{max-width:52vw;max-height:36px;font-size:11px}
+  #play{min-width:70px}
+  time{font-size:14px}
+  #rate,#driver{max-width:110px}
+  #laptime{font-size:22px}
+  #flags{max-width:90vw;font-size:12px}
+  #data{width:236px;padding:10px}
+  #shots{left:50%;transform:translateX(-50%)}
+}
+@media(max-width:620px){
+  body{--pad:10px;font-size:12px}
+  .actions{gap:0}
+  .actions :is(a,button,label){padding:6px 4px;font-size:11px;gap:2px}
+  .actions svg{width:14px}
+  #board>div{gap:4px;grid-template-columns:18px 1fr auto;padding:4px 4px 4px 7px}
+  #board i{display:none}
+  #board em{white-space:normal;max-width:64px;overflow-wrap:anywhere}
+  .metric{gap:6px}
+  .metric small{font-size:11px}
+  #strategy{max-width:50vw}
+  #compound,#pitinfo{font-size:11px;padding:3px 6px}
+  #checkpoint:not(:empty){padding:4px;font-size:11px}
+  #data{width:210px;font-size:12px}
+  body.telemetry.chase #board{display:none}
+  #play{min-width:55px;padding:8px 5px}
+  #clips{width:79px}
+  select{font-size:12px;padding-left:5px;padding-right:19px;background-position:right 5px center}
+  #driver{max-width:21vw}
+  .dash{font-size:11px;padding:5px}
+}
+@media(max-height:700px) and (min-width:951px){
+  body[data-mode=map] .row{margin:5px 0}
+  body[data-mode=map] section{margin-bottom:12px}
+}
+@media(max-height:600px) and (min-width:951px){
+  body[data-mode=map] :is(#standing,article){display:none}
+}
+@media(max-height:680px){
+  body{--gap:9px;--dial:clamp(130px,27vh,175px)}
+  .metric b{font-size:31px}
+  #board{max-height:calc(100vh - var(--bottom) - var(--top) - var(--dial) - 100px)}
+  #data{max-height:calc(100vh - var(--bottom) - var(--top) - 20px)}
+  body.telemetry #hud{display:none}
+  #hint{display:none}
+  #laptime{font-size:18px}
+}
+@media(max-height:550px) and (min-width:621px){
+  body{--top:42px;--bottom:48px;--pad:10px;font-size:12px}
+  header,footer{flex-wrap:nowrap}
+  nav,.modes{order:0;width:auto;gap:0}
+  .actions a,#clips,#duration,.actions label span,article,#pitinfo{display:none}
+  .actions :is(button,label),nav button,.modes button{padding-inline:6px}
+  #driver{max-width:90px}
+  body.chase #board>div:not(.selected){display:none}
+  #strategy{top:calc(var(--top) + var(--gap))}
+}
+@media(max-width:365px){
+  .actions a{display:none}
+  #driver{max-width:65px}
+  #clips{width:68px}
+  .modes button{padding-inline:3px}
+}
+#director strong{color:white}
+button:disabled{opacity:.5;cursor:wait}
+#director,#filmProgress{position:fixed;z-index:5;right:var(--pad);top:calc(var(--top) + 10px);background:var(--glass);padding:14px;border:1px solid #ffffff24;border-radius:6px;box-shadow:0 8px 36px #0005}
+#director{width:min(326px,94vw);max-height:calc(100vh - var(--top) - var(--bottom) - 26px);overflow:auto;background:#22211dfb}
+.filmRow,#takes li{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.filmRow+.filmRow{margin-top:8px}
+.filmRow input,.filmRow select{width:0;max-width:none;flex:1}
+.filmRow input{padding:7px 4px;border:1px solid #ffffff28;border-radius:3px;background:#ffffff0d;color:white;font:inherit}
+#director button{padding:8px}
+#director :is(#preview,#encode){flex:1;background:#ffffff16}
+#director #encode{background:var(--accent);color:var(--on-accent)}
+#takes{margin:10px 0;padding:0;max-height:180px;overflow:auto}
+#takes li{border-top:1px solid #ffffff20;font-size:12px}
+#takes button:first-child{overflow:hidden;text-overflow:ellipsis;text-align:left;flex:1}
+#filmNote{margin-top:10px;font-size:12px;color:var(--muted)}
+#filmProgress{top:12px;padding:4px 8px}
+body:is(.filming,.clean)>:not(#scene,#filmProgress),body:is(.filming,.clean) #scene:before,body:is(.filming,.clean) #scene:after{display:none!important}
+body.clean #scene canvas{cursor:none}
+body.filming #scene{display:grid;place-items:center;background:black}
+body.filming #scene canvas{width:min(100vw,177.77778vh)!important;height:min(56.25vw,100vh)!important;pointer-events:none}
+@media(max-width:460px){.actions a{display:none}.actions #film svg{display:none}}
+@media(max-width:340px){.brand i{display:none}}
+@media(min-width:951px) and (max-width:1380px){
+  .actions :is(button,label){padding-inline:8px}
+  nav button{padding-inline:9px;font-size:14px}
+}
+@media(min-width:951px) and (max-width:1110px){
+  .modes svg{display:none}
+  .modes button{padding-inline:6px}
+  #board small{display:none}
+  #board>div{grid-template-columns:18px 1fr auto auto}
+  #hint{max-width:45vw}
+}
+@media(max-width:950px){
+  #profile{display:none}
+  article{width:auto;right:var(--pad)}
+  #sectors{max-width:265px}
+  .row{padding-top:3px;border-width:3px;font-size:11px}
+  .row b{display:inline;font-size:11px}
+  #round{font-size:11px}
+  section>div+div{margin-left:12px;padding-left:12px}
+  #standing{width:185px}
+  #strategy{min-width:145px}
+  .metric{padding:6px 10px}
+  .metric b{font-size:25px}
+  #driverName{font-size:12px}
+  #laptime{padding:6px 10px}
+  #compound,#pitinfo{padding:3px 10px}
+  #pitinfo{padding-bottom:6px}
+  #trackLock{font-size:12px}
+  nav button{font-size:13px;flex:auto}
+  body[data-mode=free] #standing{display:block}
+}
+@media(max-width:620px){
+  .modes svg,#trackLock kbd{display:none}
+  nav button{font-size:clamp(10px,3vw,13px);padding-inline:2px}
+  .modes button{flex:auto;justify-content:center}
+  #driverName{display:none}
+  #standing{width:143px}
+  #film{margin:0}
+  #strategy{min-width:132px}
+  #board:empty{display:none}
+  .modes button{padding-inline:5px}
+  #focusTag{font-size:11px}
+}
+@media(max-height:750px) and (min-width:951px){
+  article p{margin-bottom:10px}
+  #board>div{padding-block:6px}
+  #profile{width:175px}
+  article h1{font-size:42px}
+  body[data-mode=map] #board{max-height:clamp(68px,100vh - 515px,25vh)}
+}
+@media(max-height:600px){
+  #profile{display:none}
+  #strategy{min-width:135px}
+  .metric{padding:5px 10px}
+  #laptime{font-size:20px;padding:4px 10px}
+}
+@media(max-height:550px) and (min-width:621px){
+  .modes svg,#driverName{display:none}
+  nav button{font-size:12px}
+  #board small,#board i{display:none}
+  #board>div{grid-template-columns:18px 1fr auto}
+  #trackLock{padding:6px}
+}
+
+#quality{font-weight:700;font-size:12px;flex:none;color:white}
+@media(max-width:620px){
+  nav:has(button:nth-child(11)){display:grid;grid-template-columns:repeat(6,auto);justify-content:stretch;height:48px}
+  nav:has(button:nth-child(11)) button{padding-block:0}
+  header .actions button svg,.brand i{display:none}
+  #quality{font-size:11px;padding-block:6px}
+  header .actions a{display:none}
+}
+@media(max-width:370px){header .brand{font-size:16px}}</style></head>
+<body>
+<div id="scene"></div><div id="labels"></div><div id="status" role="status">正在装载赛道…</div>
+<div id="shots" aria-label="观景位置"></div>
+<header>
+<strong class="brand"><i></i>AIF1</strong>
+<nav aria-label="赛道"><button data-track="nordschleife">纽博格林北环</button></nav>
+<select id="quality" aria-label="画质" title="回放画质"></select>
+<div class="actions">
+  <button id="guide" aria-pressed="true" title="动态赛车线 · 绿加速 / 黄收油 / 红制动"><svg viewBox="0 0 24 24"><path d="m4 18 8-5 8 5M5 11l7-5 7 5"/></svg>赛车线</button>
+  <button id="details" aria-pressed="false" title="踏板、走线与轮胎遥测 · 点按车轮查看胎面"><svg viewBox="0 0 24 24"><path d="M5 20V9m7 11V3m7 17v-8" stroke-width="4"/></svg>遥测</button>
+  <label for="load" tabindex="0" title="导入回放"><svg viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span>导入回放</span></label>
+  <input id="load" type="file" accept=".gz,.json" hidden>
+  <button id="exportReplay" disabled title="导出回放 · JSON.GZ" aria-label="导出回放"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>导出回放</span></button>
+  <button id="film" aria-expanded="false" aria-controls="director" title="运镜与视频导出"><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4"/></svg>拍摄</button>
+  <a id="save" download title="下载赛道模型">GLB ↓</a><a id="json" download title="下载赛道数据">JSON ↓</a>
+</div></header>
+<div id="director" hidden>
+  <div class="filmRow"><strong>拍摄台</strong><button id="cleanView">净屏 H</button><button id="closeFilm" aria-label="关闭拍摄台">✕</button></div>
+  <div class="filmRow"><select id="subject" aria-label="主车"></select><select id="angle" aria-label="机位">
+    <option value="chase">低位追车</option><option value="duel">双车攻防</option>
+    <option value="pan">弯道摇摄</option><option value="orbit">环绕跟拍</option><option value="fly">高空推进</option>
+  </select></div>
+  <div class="filmRow"><button id="markIn" title="将播放头设为入点">入点</button><input id="inTime" type="number" aria-label="入点秒数" min="0" step="0.01">
+    <button id="markOut" title="将播放头设为出点">出点</button><input id="outTime" type="number" aria-label="出点秒数" min="0" step="0.01"></div>
+  <div class="filmRow"><select id="tempo" aria-label="镜头速度"><option value="1">原速</option><option value="0.5">半速</option><option value="0.25">1/4 慢放</option></select>
+    <button id="appendShot">＋ 加入镜头</button></div>
+  <ol id="takes"></ol>
+  <div class="filmRow"><select id="resolution" aria-label="分辨率"><option value="1080">1080p</option><option value="720">720p</option><option value="2160">4K</option></select>
+    <select id="fps" aria-label="帧率"><option>30</option><option>60</option></select><span>fps</span></div>
+  <div class="filmRow"><button id="preview">预览</button><button id="encode">导出 MP4</button></div>
+  <div id="filmNote" role="status"></div>
+</div>
+<div id="filmProgress" hidden><span></span><button id="stopFilm">停止</button></div>
+<article>
+  <small id="round"></small><h1></h1><p></p>
+  <section id="stats"></section><div id="sectors"></div>
+</article>
+<div id="profile">
+  <div><strong>赛道起伏</strong><span id="relief"></span></div>
+  <svg viewBox="-5 -5 270 70" aria-hidden="true">
+    <defs><linearGradient id="terrain" x2="0" y2="1"><stop stop-color="#3174c4" stop-opacity=".34"/><stop offset="1" stop-color="#3174c4" stop-opacity=".02"/></linearGradient></defs>
+    <path id="terrainArea" fill="url(#terrain)"/>
+    <path id="terrainLine" fill="none" stroke="#3174c4" stroke-width="2"/>
+    <g id="cursor"><path d="M0 -55V55" stroke="var(--text)" stroke-dasharray="3 3"/><circle r="5" fill="#e05430" stroke="#fff" stroke-width="2"/></g>
+  </svg>
+  <div class="distanceMarks"><span>0 km</span><span id="lapDistance"></span></div>
+</div>
+<div id="standing">
+  <div class="metric"><small>POS</small><b id="position"></b><span id="field"></span><strong id="driverName"></strong></div>
+  <div id="board" aria-label="车手排名"></div>
+</div>
+<div class="dash" id="dash0"></div><div class="dash" id="dash1"></div>
+<div id="flags"><div id="signal" hidden></div><div id="penalty" hidden></div></div>
+<div id="route">
+  <canvas id="map" width="440" height="300"></canvas>
+  <div id="checkpoint"></div>
+</div>
+<div id="hud"></div>
+<aside id="strategy"></aside>
+<div id="data">
+  <div id="wheels" hidden></div>
+  <div id="target"></div>
+  <div id="throttle" class="pedal">油门<i></i><span></span></div>
+  <div id="brake" class="pedal">刹车<i></i><span></span></div>
+  <span id="force"></span><div id="intervention"></div><div id="offset"></div>
+  <div id="loads" hidden>
+    <span id="steering"></span><span id="balance"></span>
+    <div class="balance-bar"></div>
+    <div class="load-grid"><span>左前 <b></b></span><span>右前 <b></b></span>
+      <span>左后 <b></b></span><span>右后 <b></b></span><small>kN</small></div>
+  </div>
+  <div id="distance"></div>
+  <div id="stints"></div>
+</div>
+<div id="focusTag" hidden aria-hidden="true"></div>
+<div id="hint"></div>
+<button id="trackLock" aria-pressed="false" title="锁定或释放跟车镜头 (F)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>
+  <span>跟随车手</span><kbd>F</kbd>
+</button>
+<footer>
+  <input id="seek" type="range" aria-label="回放进度" value="0" min="0" step="0.01">
+  <button id="play">▶ 播放</button><time></time><span id="duration"></span>
+  <span id="keys"></span><button id="restart">重新发车</button>
+  <select id="clips" aria-label="精彩片段" hidden></select>
+  <select id="rate" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>16×</option><option>64×</option></select>
+  <select id="driver" aria-label="跟车对象"></select>
+  <div class="modes" role="group" aria-label="视角">
+    <button data-mode="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>全图</button><button data-mode="model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>三维</button>
+    <button data-mode="free" title="赛道自由 · F 切换跟随"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 20-8-8 20-3-9z"/></svg>自由</button><button data-mode="chase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 2-6h12l2 6M3 18h18v-6l-2-2H5l-2 2zM6 14h3m6 0h3M5 18v3m14-3v3"/></svg>跟车</button><button data-mode="orbit" title="跟车自由 · 随车头转向"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c2-6 16-6 18 0m-3-2 3 2 1-4M21 16c-2 6-16 6-18 0m3 2-3-2-1 4M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>环绕</button>
+  </div>
+</footer>
+
+<!--
+Layout data: https://github.com/bacinger/f1-circuits
+Copyright (c) 2019-2025 Tomislav Bacinger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Meshoptimizer
+MIT License
+
+Copyright (c) 2016-2025 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Mediabunny 1.66.7, MPL-2.0, source: https://github.com/Vanilagy/mediabunny/tree/v1.66.7
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.
+
+Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Local race runner: https://github.com/chen-006/meow-ai-arena
+MIT License
+
+Copyright (c) 2026 meow-ai-arena contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+F1 2026 concept by Qvist Designs https://qvistdesigns.framer.website/ and AM26 steering wheel by DeX https://skfb.ly/pKNCK, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted by LibreCorsa https://github.com/librecorsa/librecorsa/blob/main/CREDITS.md. Formula Meow added UVs, tyre markings and liveries. Character designs by ZipZipPipe https://space.bilibili.com/4168597 via 蓝色大肥鱼.com. All character rights reserved.
+-->
+<script>(async function boot(){
+  try{
+    const total=20207551,status=document.getElementById('status');let got=0
+    window.unpack=async id=>{
+      const r=await fetch('data/'+id+'.bin');if(!r.ok)throw Error(id+' '+r.status)
+      const count=new TransformStream({transform(c,k){got+=c.length;if(got<total)status.textContent='正在下载赛道 '+Math.round(got/total*100)+'%（共 '+Math.round(total/1e6)+' MB）';k.enqueue(c)}})
+      return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    }
+    const {sources,replays,liveryDriver,special,artwork,showcase}=JSON.parse(new TextDecoder().decode(await unpack('data')))
+    window.liveryDriver=liveryDriver;window.special=special;window.showcase22=showcase
+    window.stockArt=showcase?[]:artwork
+    window.replays=replays
+    const urls=new Map()
+    for(const [key,src] of Object.entries(sources)){
+      const code=src.replace(/\bfrom\s*(['"])([^'"\n]+)\1/g,(all,q,name)=>urls.has(name)?'from "'+urls.get(name)+'"':all)
+      urls.set(key,URL.createObjectURL(new Blob([code],{type:'text/javascript'})))
+    }
+    await import(urls.get('main'))
+  }catch(err){
+    document.getElementById('status').textContent='加载失败，请使用支持 WebGL 2 的新版 Chrome 或 Edge。'
+    console.error(err)
+  }
+})()</script>
+<style>#spots{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;white-space:nowrap}#spots>*{background:#22221d;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:600 14px/1.2 system-ui,"Microsoft YaHei",sans-serif;text-decoration:none;cursor:pointer}</style>
+<div id="spots"><button data-s="12060">跳到 Karussell</button><button data-s="8125">跳到 8.1 km 右弯</button><a href="./">返回说明</a></div>
+<script>(()=>{
+  const go=s=>{const r=window.replays.nordschleife,f=r.frames.find(f=>f.cars[0].s>s),e=document.querySelector('#seek');document.querySelector('button[data-mode=chase]').click();e.value=Math.max(0,f.turn*r.header.dt-2);e.dispatchEvent(new Event('input'))}
+  document.querySelectorAll('#spots button').forEach(b=>b.onclick=()=>go(+b.dataset.s))
+  const t=setInterval(()=>{if(document.body.dataset.track!=='nordschleife')return;clearInterval(t);const s=+location.hash.slice(1);if(s>0)setTimeout(()=>go(s),800)},200)
+})()</script>
+</body></html>
