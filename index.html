@@ -8,17 +8,18 @@ figure{margin:20px 0}img{width:100%;height:auto;display:block;border-radius:6px}
 .go{display:inline-block;background:#1f4fd8;color:#fff;text-decoration:none;padding:9px 18px;border-radius:6px;margin:6px 8px 6px 0}.go.b{background:#fff;color:#1f4fd8;box-shadow:inset 0 0 0 1px #1f4fd8}
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid #d9d7d1;white-space:nowrap}td:nth-child(n+2),th:nth-child(n+2){text-align:right}small{color:#5c626d}
 </style></head><body><main>
-<h1>北环加了横向坡度，先看看效果</h1>
-<p>只改北环，其他赛道不动。还没合并，线上比赛不受影响。</p>
+<h1>带横向坡度的北环，先看看效果</h1>
+<p>这是一条单独的试验赛道“北环·横坡试验”。原来的北环和其他赛道都不变，天梯也不会用到它。</p>
 <p><a class="go" href="3d.html#12060">在 3D 里看 Karussell</a><a class="go b" href="3d.html#8125">看 8.1 km 右弯</a><br><small>约 20 MB，用电脑上的新版 Chrome 或 Edge 打开。画面可以拖动，也可以播放整圈。</small></p>
 <figure><img src="karussell.jpg" alt="赛车驶过 Karussell，路面向弯内倾斜" width="1100" height="640"><figcaption>Karussell</figcaption></figure>
 <figure><img src="km8.jpg" alt="赛车驶过 8.1 公里处的右弯，路面向右倾斜" width="1100" height="640"><figcaption>8.1 km 处的右弯</figcaption></figure>
 <h2>坡度从哪来</h2>
 <p>德国莱茵兰-普法尔茨州公开的 1 米激光雷达地形。多数弯实测 3–6°，Karussell 约 10°。游戏里取实测的一半，发车区和维修区保持平路。</p>
 <h2>为什么只取一半</h2>
-<p>同一批车在三种坡度下各跑 24 车次（8 车同场）：</p>
-<div class="t"><table><tr><th>坡度</th><th>完赛</th><th>越界次数</th><th>贴墙次数</th></tr><tr><td>现在的平路</td><td>22</td><td>288</td><td>53</td></tr><tr><td><b>实测的 50%</b></td><td><b>24</b></td><td><b>136</b></td><td><b>3</b></td></tr><tr><td>实测的 100%</td><td>19</td><td>845</td><td>249</td></tr></table></div>
-<p>取一半时，这批车不改代码也能跑，样车单圈快 0.1–2.3 秒。取 100% 时，按平路写的车会冲出去。</p>
-<p>局限：只测了公开的车，其中能贴着极限跑北环的只有空想，强度主要按它定。其他高手的车没有测过，想跑到最快，走线和刹车点很可能要重算。</p>
+<p>8 辆空想 v14 在干地同场跑 4 圈：</p>
+<div class="t"><table><tr><th>坡度</th><th>完赛</th><th>越界步数</th><th>贴墙步数</th><th>头车用时</th></tr><tr><td>现在的平路</td><td>8</td><td>0</td><td>0</td><td>1130.2 s</td></tr><tr><td><b>实测的 50%</b></td><td><b>8</b></td><td><b>0</b></td><td><b>0</b></td><td><b>1128.8 s</b></td></tr><tr><td>实测的 100%</td><td>7</td><td>1291</td><td>260</td><td>1423.3 s</td></tr></table></div>
+<p>空想的走线按平路算好，贴着极限开。坡度取一半时它不用改，取 100% 时会冲出去。</p>
+<p>局限：只用空想测过，它是提交者自己的车。其他高手的车没有测过，想跑到最快，走线和刹车点很可能要重算。</p>
+<p>画面里的三辆车都是空想 v14，代码和调校没有改动。</p>
 <p><small>地形：©GeoBasis-DE / LVermGeoRP (2025)，dl-de/by-2-0，<a href="https://www.lvermgeo.rlp.de">www.lvermgeo.rlp.de</a>，数据经过处理。赛道布局：© OpenStreetMap 贡献者，ODbL。车模、涂装和代码库的署名写在 3D 页面源码里。项目：<a href="https://github.com/Alpaca233114514/AIF1">AIF1</a>。</small></p>
 </main></body></html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIF1 · 1 站赛道 HD</title><link rel="icon" href="data:,">
+<title>AIF1 · 北环横坡试看</title><meta name="robots" content="noindex"><link rel="icon" href="data:,">
 <style>*{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
@@ -424,7 +424,7 @@ body.filming #scene canvas{width:min(100vw,177.77778vh)!important;height:min(56.
 <div id="shots" aria-label="观景位置"></div>
 <header>
 <strong class="brand"><i></i>AIF1</strong>
-<nav aria-label="赛道"><button data-track="nordschleife">纽博格林北环</button></nav>
+<nav aria-label="赛道"><button data-track="nordschleife-bank">北环·横坡试验</button></nav>
 <select id="quality" aria-label="画质" title="回放画质"></select>
 <div class="actions">
   <button id="guide" aria-pressed="true" title="动态赛车线 · 绿加速 / 黄收油 / 红制动"><svg viewBox="0 0 24 24"><path d="m4 18 8-5 8 5M5 11l7-5 7 5"/></svg>赛车线</button>
@@ -533,6 +533,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+`de-nordschleife-bank.json` is derived from DGM1 terrain data.
+©GeoBasis-DE / LVermGeoRP 2025, dl-de/by-2-0 (https://www.govdata.de/dl-de/by-2-0), www.lvermgeo.rlp.de [Daten bearbeitet]
 
 Meshoptimizer
 MIT License
@@ -983,7 +988,7 @@ Adapted by LibreCorsa https://github.com/librecorsa/librecorsa/blob/main/CREDITS
 -->
 <script>(async function boot(){
   try{
-    const total=20207551,status=document.getElementById('status');let got=0
+    const total=20189073,status=document.getElementById('status');let got=0
     window.unpack=async id=>{
       const r=await fetch('data/'+id+'.bin');if(!r.ok)throw Error(id+' '+r.status)
       const count=new TransformStream({transform(c,k){got+=c.length;if(got<total)status.textContent='正在下载赛道 '+Math.round(got/total*100)+'%（共 '+Math.round(total/1e6)+' MB）';k.enqueue(c)}})
@@ -1007,8 +1012,8 @@ Adapted by LibreCorsa https://github.com/librecorsa/librecorsa/blob/main/CREDITS
 <style>#spots{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;white-space:nowrap}#spots>*{background:#22221d;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:600 14px/1.2 system-ui,"Microsoft YaHei",sans-serif;text-decoration:none;cursor:pointer}</style>
 <div id="spots"><button data-s="12060">跳到 Karussell</button><button data-s="8125">跳到 8.1 km 右弯</button><a href="./">返回说明</a></div>
 <script>(()=>{
-  const go=s=>{const r=window.replays.nordschleife,f=r.frames.find(f=>f.cars[0].s>s),e=document.querySelector('#seek');document.querySelector('button[data-mode=chase]').click();e.value=Math.max(0,f.turn*r.header.dt-2);e.dispatchEvent(new Event('input'))}
+  const go=s=>{const r=window.replays["nordschleife-bank"],f=r.frames.find(f=>f.cars[0].s>s),e=document.querySelector('#seek');document.querySelector('button[data-mode=chase]').click();e.value=Math.max(0,f.turn*r.header.dt-2);e.dispatchEvent(new Event('input'))}
   document.querySelectorAll('#spots button').forEach(b=>b.onclick=()=>go(+b.dataset.s))
-  const t=setInterval(()=>{if(document.body.dataset.track!=='nordschleife')return;clearInterval(t);const s=+location.hash.slice(1);if(s>0)setTimeout(()=>go(s),800)},200)
+  const t=setInterval(()=>{if(document.body.dataset.track!=='nordschleife-bank')return;clearInterval(t);const s=+location.hash.slice(1);if(s>0)setTimeout(()=>go(s),800)},200)
 })()</script>
 </body></html>
